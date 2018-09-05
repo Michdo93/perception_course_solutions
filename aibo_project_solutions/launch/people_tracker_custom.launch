@@ -77,6 +77,7 @@
     </include>
 
     <!-- Upper Body Detector -->
+    
     <include file="$(find upper_body_detector)/launch/upper_body_detector.launch">
         <arg name="machine" value="$(arg machine)"/>
         <arg name="user" value="$(arg user)"/>
@@ -92,8 +93,11 @@
         <arg name="upper_body_image" value="$(arg upper_body_image)"/>
         <arg name="ground_plane" value="$(arg ground_plane)"/>
     </include>
+    
+    
 
     <!-- Pedestrian Tracking -->
+    
     <include file="$(find mdl_people_tracker)/launch/mdl_people_tracker.launch">
         <arg name="machine" value="$(arg machine)"/>
         <arg name="user" value="$(arg user)"/>
@@ -112,14 +116,9 @@
         <arg name="target_frame" value="$(arg tf_target_frame)"/>
     </include>
     
-    <!-- Leg Detector -->
-    <!--
-    <node pkg="leg_detector" type="leg_detector" name="leg_detector" args="scan:=$(arg scan) $(find leg_detector)/config/trained_leg_detector.yaml" respawn="true" output="screen">
-        <param name="fixed_frame" type="string" value="odom" />
-    </node>
-    -->
-    
+
     <!-- People Tracker -->
+    
     <include file="$(find bayes_people_tracker)/launch/people_tracker.launch">
         <arg name="machine" value="$(arg machine)"/>
         <arg name="user" value="$(arg user)"/>
@@ -132,12 +131,14 @@
         <arg name="marker" value="$(arg bayes_people_marker)"/>
     </include>
     
+    
     <!-- To PoseArray -->
+    <!--
     <include file="$(find detector_msg_to_pose_array)/launch/to_pose_array.launch">
         <arg name="machine" value="$(arg machine)"/>
         <arg name="user" value="$(arg user)"/>
     </include>
-    
+    -->
     
    <!-- Logging -->
     <include file="$(find bayes_people_tracker_logging)/launch/logging.launch">
