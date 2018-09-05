@@ -6,13 +6,16 @@ import face_recognition
 from cv_bridge import CvBridge, CvBridgeError
 from sensor_msgs.msg import Image
 import rospkg
-
-
+from move_aibo import AiboJointMover
+import time
 
 class FaceRecogniser(object):
 
     def __init__(self):
         rospy.loginfo("Start FaceRecogniser Init process...")
+        
+        self.aibo_mover = AiboJointMover()
+        
         # get an instance of RosPack with the default search paths
         rospack = rospkg.RosPack()
         # get the file path for aibo_project_solutions
@@ -21,6 +24,9 @@ class FaceRecogniser(object):
         self.bridge_object = CvBridge()
         rospy.loginfo("Start camera suscriber...")
         self.image_sub = rospy.Subscriber("/head_camera/rgb/image_raw",Image,self.camera_callback)
+        
+        
+        
         rospy.loginfo("Finished FaceRecogniser Init process...Ready")
     
     def camera_callback(self,data):
@@ -43,8 +49,9 @@ class FaceRecogniser(object):
         timmy_image_file = os.path.join(self.path_to_package,"person_img/timmy_best.png")
         
         # Get the face encodings for each face in each image file
-        # Since there could be more than one face in each image, it returns a list of encordings.
-        # But since I know each image only has one face, I only care about the first encoding in each image, so I grab index 0.
+        # Note that we state here two images from Olive. The more the better detection you will get
+        # in different angles.
+        
         olive_image = face_recognition.load_image_file(olive_image_file)
         olive_face_encoding = face_recognition.face_encodings(olive_image)[0]
         
@@ -92,8 +99,10 @@ class FaceRecogniser(object):
     
                 if match[0] or match[1]:
                     name = "Olive"
+                    self.give_paw()
                 elif not match[0] and not match[1] and match[2]:
                     name = "Timmy"
+                    self.wiggle_tail()
                 elif (match[0] or match[1]) and match[2]:
                     name = "TimmyAndOlive"
                 else:
@@ -127,6 +136,41 @@ class FaceRecogniser(object):
         # Display the resulting image
         cv2.imshow("Image window", video_capture)
         cv2.waitKey(1)
+        
+        
+    def wiggle_tail(self):
+        """
+        Move the Tail for a Second
+        """
+        rospy.loginfo("Wiggle Tail!")
+        
+        tailPan_min = -0.7
+        tailPan_max = 0.7
+        sleep_time = 0.2
+        
+        for i in range(3):
+            self.aibo_mover.pub_tailPan_position.publish(tailPan_min)
+            time.sleep(sleep_time)
+            self.aibo_mover.pub_tailPan_position.publish(tailPan_max)
+            time.sleep(sleep_time)
+            
+    
+    def give_paw(self):
+        """
+        Give Paw
+        """
+        rospy.loginfo("Give Paw!")
+        
+        left_front_leg_min = -1.57
+        left_front_leg_max = 0.0
+        sleep_time = 2.0
+
+        self.aibo_mover.pub_legLF1_position.publish(left_front_leg_min)
+        time.sleep(sleep_time)
+        self.aibo_mover.pub_legLF1_position.publish(left_front_leg_max)
+        time.sleep(sleep_time)
+        
+        rospy.loginfo("END Give Paw!")
         
 
 
