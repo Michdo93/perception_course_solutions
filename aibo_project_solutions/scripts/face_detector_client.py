@@ -43,6 +43,9 @@ class FaceDetectClient(object):
         self.pos_mesurement_array = PositionMeasurementArray()
         
         self.aibo_mover = AiboJointMover()
+        
+        # We set the head to a serahc faces tilt
+        self.aibo_mover.pub_headTilt_position.publish(-0.3)
     
     def face_detect_subs_callback(self,msg):
         
