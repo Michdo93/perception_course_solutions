@@ -38,27 +38,27 @@ class FaceRecogniser(object):
         
         
         # Load a sample picture of each person you want to recognise.
-        bobeye_image_file = os.path.join(self.path_to_package,"person_img/olive9.png")
-        naoko_image_file = os.path.join(self.path_to_package,"person_img/naoko.png")
-        standing_person_image_file = os.path.join(self.path_to_package,"person_img/standing_person.png")
+        olive_image_file = os.path.join(self.path_to_package,"person_img/olive_best.png")
+        olive_bis_image_file = os.path.join(self.path_to_package,"person_img/olive_bis.png")
+        timmy_image_file = os.path.join(self.path_to_package,"person_img/timmy_best.png")
         
         # Get the face encodings for each face in each image file
         # Since there could be more than one face in each image, it returns a list of encordings.
         # But since I know each image only has one face, I only care about the first encoding in each image, so I grab index 0.
-        bobeye_image = face_recognition.load_image_file(bobeye_image_file)
-        bobeye_face_encoding = face_recognition.face_encodings(bobeye_image)[0]
+        olive_image = face_recognition.load_image_file(olive_image_file)
+        olive_face_encoding = face_recognition.face_encodings(olive_image)[0]
         
-        naoko_image = face_recognition.load_image_file(naoko_image_file)
-        naoko_face_encoding = face_recognition.face_encodings(naoko_image)[0]
+        olive_bis_image = face_recognition.load_image_file(olive_bis_image_file)
+        olive_bis_face_encoding = face_recognition.face_encodings(olive_bis_image)[0]
         
-        standing_person_image = face_recognition.load_image_file(standing_person_image_file)
-        standing_person_face_encoding = face_recognition.face_encodings(standing_person_image)[0]
+        timmy_image = face_recognition.load_image_file(timmy_image_file)
+        timmy_face_encoding = face_recognition.face_encodings(timmy_image)[0]
         
         
         known_faces = [
-                        bobeye_face_encoding,
-                        naoko_face_encoding,
-                        standing_person_face_encoding
+                        olive_face_encoding,
+                        olive_bis_face_encoding,
+                        timmy_face_encoding
                         ]
         
         # Initialize some variables
@@ -89,18 +89,19 @@ class FaceRecogniser(object):
                 match = face_recognition.compare_faces(known_faces, face_encoding)
                 name = "Unknown"
     
-                if match[0] and not match[1] and not match[2]:
-                    name = "Bob"
-                elif not match[0] and match[1] and not match[2]:
-                    name = "Naoko"
-                elif not match[0] and not match[1] and match[2]:
-                    name = "Standing_person"
-                elif not match[0] and not match[1] and not match[2]:
-                    name = ""
-                else:
-                    name = "SOMETHING_IS_WRONG"
-                rospy.loginfo(name)
     
+                if match[0] or match[1]:
+                    name = "Olive"
+                elif not match[0] and not match[1] and match[2]:
+                    name = "Timmy"
+                elif (match[0] or match[1]) and match[2]:
+                    name = "TimmyAndOlive"
+                else:
+                    name = "NoOne"
+
+                
+                rospy.loginfo(name)
+                
                 face_names.append(name)
     
         process_this_frame = not process_this_frame
