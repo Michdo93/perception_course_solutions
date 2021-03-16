@@ -1,7 +1,7 @@
 <launch>
     <arg name="output" value="screen"/>
     <arg name="hist_name" default="PortalGun"/>
-    <arg name="hist_path" default="$(find pr2_tc_object_recognition)/config/object_base_example/histograms/$(arg hist_name).yaml"/>
+    <arg name="hist_path" default="$(find my_object_recognition_pkg)/config/object_base_example/histograms/$(arg hist_name).yaml"/>
       
     
     <node name="hist_color_params_collector_contour_node" pkg="extended_object_detection" type="hist_color_params_collector_contour_node" output="screen" required="true">        
