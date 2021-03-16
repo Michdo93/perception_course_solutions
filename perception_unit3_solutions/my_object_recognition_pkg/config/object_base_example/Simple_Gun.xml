@@ -6,7 +6,7 @@
     <Attribute Name="NotFractal" Type="Size" MinAreaPc="0.5" MaxAreaPc="100"/>
 
     <Attribute Name="HistColorBanana" Type="HistColor" Histogram="histograms/Banana.yaml"/>
-    <Attribute Name="BananaSize" Type="Size" MinAreaPc="0.00" MaxAreaPc="100"/>
+    <Attribute Name="BananaSize" Type="Size" MinAreaPc="0.05" MaxAreaPc="100"/>
     
     <Attribute Name="HSVColorBlackGun" Type="HSVColor" Hmin="0" Hmax="0" Smin="0" Smax="0" Vmin="31" Vmax="161"/>
     <Attribute Name="HaarGun" Type="HaarCascade" Cascade="gun_haar/classifier/cascade.xml"/>
@@ -25,7 +25,7 @@
     <SimpleObject Name="Banana" ID="2">              
         <Attribute Type="Detect">HistColorBanana</Attribute>  
         <Attribute Type="Check">BananaSize</Attribute>  
-        <Attribute Type="Check">NotFractal</Attribute> 
+         
     </SimpleObject>    
 
     <SimpleObject Name="BlackGun" ID="3">              
