@@ -19,7 +19,7 @@
     <Attribute Name="HaarGun" Type="HaarCascade" Cascade="gun_haar/classifier/cascade.xml"/>
     <Attribute Name="MyBlobAttribute" Type="Blob" minThreshold="54" maxThreshold="125" blobColor="0" minArea="1500" minCircularity="0.03" minConvexity="0.64" minInertiaRatio="0.00"/>
 
-    <Attribute Name="HaarBottle" Type="HaarCascade" Cascade="bottle-classifier/classifier/classifier_jd/classifier_first/cascade.xml"/>
+    <Attribute Name="HaarBottle" Type="HaarCascade" Cascade="bottle-classifier/classifier/classifier_monster/classifier/cascade.xml"/>
 
     
 
@@ -59,7 +59,7 @@
 
     <SimpleObject Name="HaarBottle" ID="6" Mode="Hard" MergingPolicy="Union">              
         <Attribute Type="Detect">HaarBottle</Attribute>
-        <Attribute Type="Detect">MyBlobAttribute</Attribute> 
+        <!-- <Attribute Type="Detect">MyBlobAttribute</Attribute>  -->
     </SimpleObject>    
 
 </SimpleObjectBase>
