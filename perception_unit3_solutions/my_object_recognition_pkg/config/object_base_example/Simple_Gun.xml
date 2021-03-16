@@ -49,7 +49,7 @@
 
     <SimpleObject Name="HaarBlackGun" ID="5" Mode="Hard" MergingPolicy="Union">              
         <Attribute Type="Detect">HaarGun</Attribute>
-        <Attribute Type="Detect">MyBlobAttribute</Attribute> 
+        <!-- <Attribute Type="Detect">MyBlobAttribute</Attribute>  -->
     </SimpleObject>  
 
 </SimpleObjectBase>
