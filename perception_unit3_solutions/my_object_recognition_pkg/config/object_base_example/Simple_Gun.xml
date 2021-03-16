@@ -11,6 +11,10 @@
 
     <Attribute Name="HSVColorBlackGun" Type="HSVColor" Hmin="0" Hmax="0" Smin="0" Smax="0" Vmin="22" Vmax="61"/>
     <Attribute Name="BlackGunSizeAttribute" Type="Size" MinAreaPc="0.01" MaxAreaPc="50"/>
+
+
+    <Attribute Name="HSVColorPinkDonut" Type="HSVColor" Hmin="68" Hmax="179" Smin="79" Smax="173" Vmin="142" Vmax="255"/>
+    <Attribute Name="DonutSizeAttribute" Type="Size" MinAreaPc="0.00" MaxAreaPc="100"/>
     
     <Attribute Name="HaarGun" Type="HaarCascade" Cascade="gun_haar/classifier/cascade.xml"/>
     <Attribute Name="MyBlobAttribute" Type="Blob" minThreshold="54" maxThreshold="125" blobColor="0" minArea="1500" minCircularity="0.03" minConvexity="0.64" minInertiaRatio="0.00"/>
@@ -37,7 +41,13 @@
         <Attribute Type="Check">BlackGunSizeAttribute</Attribute>
     </SimpleObject>
 
-    <SimpleObject Name="HaarBlackGun" ID="4" Mode="Hard" MergingPolicy="Union">              
+    <SimpleObject Name="PinkDonut" ID="4">              
+        <Attribute Type="Detect">HSVColorPinkDonut</Attribute> 
+        <Attribute Type="Check">NotFractal</Attribute>
+        <Attribute Type="Check">DonutSizeAttribute</Attribute>
+    </SimpleObject>
+
+    <SimpleObject Name="HaarBlackGun" ID="5" Mode="Hard" MergingPolicy="Union">              
         <Attribute Type="Detect">HaarGun</Attribute>
         <Attribute Type="Detect">MyBlobAttribute</Attribute> 
     </SimpleObject>  
