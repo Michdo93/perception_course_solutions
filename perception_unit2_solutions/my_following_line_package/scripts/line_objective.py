@@ -22,7 +22,7 @@ class LineObjective(object):
         self.set_line_folowers_states()
 
 
-        rate = rospy.Rate(5)
+        self.rate = rospy.Rate(5)
         self.ctrl_c = False
                 
         rospy.on_shutdown(self.shutdownhook)
