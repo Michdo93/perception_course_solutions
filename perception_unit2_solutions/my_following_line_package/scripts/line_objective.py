@@ -96,7 +96,7 @@ class LineObjective(object):
 
         while not self.ctrl_c:
             rospy.loginfo("Mission=="+str(self.mission_objective))
-            self.line_follower_object.update_star_color(self.mission_objective)
+            self.set_line_folowers_states()
             cmd_vel = self.get_cmd_vel()
             rospy.loginfo("cmd_vel=="+str(cmd_vel))
             self.movekobuki_object.move_robot(cmd_vel)
