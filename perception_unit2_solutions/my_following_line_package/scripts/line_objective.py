@@ -51,7 +51,7 @@ class LineObjective(object):
 
 
     def set_line_folowers_states(self):
-
+        print("set_line_folowers_states ="+str(self.line_folowers_dict))
         for key, value in self.line_folowers_dict.items():
             print("key="+str(key)+",mission_objective="+str(self.mission_objective))
             if key == self.mission_objective:
