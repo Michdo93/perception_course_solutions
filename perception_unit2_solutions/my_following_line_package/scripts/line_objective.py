@@ -53,7 +53,9 @@ class LineObjective(object):
     def set_line_folowers_states(self):
 
         for key, value in self.line_folowers_dict.items():
+            print("key="+str(key)+",mission_objective="+str(self.mission_objective))
             if key == self.mission_objective:
+                print("Activating")
                 value.set_detection_state(True)
             else:
                 # We deactivate the detection 
