@@ -145,7 +145,7 @@ def main():
     rospy.init_node('star_following_node', anonymous=True)
     
     
-    star_follower_object = StarFollower(star_colour="red", color_range_delta=50)
+    star_follower_object = StarFollower(star_colour="red", color_range_delta=20)
    
     rate = rospy.Rate(5)
     ctrl_c = False
