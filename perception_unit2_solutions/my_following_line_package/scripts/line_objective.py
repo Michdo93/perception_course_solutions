@@ -86,8 +86,9 @@ class LineObjective(object):
                     else:
                         # We then have to get the cmd_vel form the line_follow yellow_left
                         if self.lost_star >= 1:
-                            self.ctrl_c = True
                             rospy.logwarn("STAR FOUND AND LOST...FINISHING")
+                            self.ctrl_c = True
+                            
                         
                         rospy.logwarn("STAR_"+str(self.search_mode)+", WAS LOST, num="+str(self.lost_star))
                         cmd_vel = self.line_folowers_dict["yellow_left"].get_current_twist()
@@ -131,6 +132,7 @@ class LineObjective(object):
             if cmd_vel.linear.x == 0.0:
                 # Recovery mode
                 rospy.logwarn("LOST, RECOVERY MODE")
+                cmd_vel.linear.x = 0.1
                 cmd_vel.angular.z = 0.2
             else:
                 pass
