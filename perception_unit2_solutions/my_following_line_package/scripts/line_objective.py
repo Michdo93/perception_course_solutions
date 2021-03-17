@@ -82,6 +82,11 @@ class LineObjective(object):
                     # We see if The Star_red LineFollow is detecting something
                     if cmd_vel.linear.x != 0.0:
                         rospy.logwarn("STAR FOUND USING ITS CMD_VEL VALUES="+str(cmd_vel.linear.x))
+                        cmd_vel = Twist()
+                        self.movekobuki_object.move_robot(cmd_vel)
+                        # Give time to stop
+                        time.sleep(3)
+                        # Finish script
                         self.star_found = True
                     else:
                         # We then have to get the cmd_vel form the line_follow yellow_left
