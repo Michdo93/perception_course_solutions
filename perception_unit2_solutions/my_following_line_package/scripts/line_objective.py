@@ -12,6 +12,7 @@ class LineObjective(object):
         # There are two modes, line and star
         self.search_mode = "line"
         self.lost_star = 0
+        self.star_found = False
         self.objective_tp = "/objective"
         self._check_objective_ready()
         rospy.Subscriber(self.objective_tp, String, self.objective_clb)
@@ -81,6 +82,7 @@ class LineObjective(object):
                     # We see if The Star_red LineFollow is detecting something
                     if cmd_vel.linear.x != 0.0:
                         rospy.logwarn("STAR FOUND USING ITS CMD_VEL VALUES="+str(cmd_vel-linear.x))
+                        self.star_found = True
                     else:
                         # We then have to get the cmd_vel form the line_follow yellow_left
                         if self.lost_star >= 1:
@@ -89,7 +91,9 @@ class LineObjective(object):
                         
                         rospy.logwarn("STAR_"+str(self.search_mode)+", WAS LOST, num="+str(self.lost_star))
                         cmd_vel = self.line_folowers_dict["yellow_left"].get_current_twist()
-                        self.lost_star +=1
+                        # Only if we found the start once at least we start counting if we lose it
+                        if self.star_found:
+                            self.lost_star +=1
             else:
                 pass
         
