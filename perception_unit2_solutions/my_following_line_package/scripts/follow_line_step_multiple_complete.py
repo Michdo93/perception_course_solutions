@@ -106,7 +106,7 @@ class LineFollower(object):
                         pass
                     
                 
-                rospy.loginfo(str(centres))
+                # rospy.loginfo(str(centres))
                 #Select the right centroid
                 # [(542, 39), (136, 46)], (x, y)
                 selected_centroid_index = 0
@@ -152,11 +152,19 @@ class LineFollower(object):
                     twist_object = Twist()
                     twist_object.linear.x = 0.2
                     twist_object.angular.z = -error_x / 100
-                    rospy.loginfo("ANGULAR VALUE SENT===>"+str(twist_object.angular.z))
+                    # rospy.loginfo("ANGULAR VALUE SENT===>"+str(twist_object.angular.z))
                     self.current_twist = twist_object
 
                 except:
                     #cy, cx = height/2, width/2
+
+                    cv2.imshow("Original", cv_image)
+                    #cv2.imshow("HSV", hsv)
+                    #cv2.imshow("MASK", mask)
+                    cv2.imshow("RES", res)
+                    
+                    cv2.waitKey(1)
+
                     twist_object = Twist()
                     rospy.logwarn("NO BLOB Found===>")
                     self.current_twist = twist_object

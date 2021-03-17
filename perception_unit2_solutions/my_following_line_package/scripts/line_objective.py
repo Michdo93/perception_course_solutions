@@ -9,6 +9,9 @@ from follow_line_step_multiple_complete import LineFollower
 class LineObjective(object):
 
     def __init__(self):
+        # There are two modes, line and star
+        self.search_mode = "line"
+        self.lost_star = 0
         self.objective_tp = "/objective"
         self._check_objective_ready()
         rospy.Subscriber(self.objective_tp, String, self.objective_clb)
@@ -52,14 +55,21 @@ class LineObjective(object):
 
 
     def set_line_folowers_states(self):
+        self.search_mode = "line"
         for key, value in self.line_folowers_dict.items():
-            print("key="+str(key)+",mission_objective="+str(self.mission_objective))
+            # print("key="+str(key)+",mission_objective="+str(self.mission_objective))
             if key == self.mission_objective:
                 print("Activating="+str(key))
                 value.set_detection_state(True)
             else:
-                # We deactivate the detection 
-                value.set_detection_state(False)
+                # If the mission is not yellow
+                if "yellow" not in self.mission_objective and key=="yellow_left":
+                    print("Activating Yellow Left for Start Search="+str(key))
+                    value.set_detection_state(True)
+                    self.search_mode = "star_"+str(self.mission_objective)
+                else:
+                    # We deactivate the detection 
+                    value.set_detection_state(False)
             
     
     def get_cmd_vel(self):
@@ -67,6 +77,19 @@ class LineObjective(object):
         for key, value in self.line_folowers_dict.items():
             if key == self.mission_objective:
                 cmd_vel = value.get_current_twist()
+                if "star" in self.search_mode :
+                    # We see if The Star_red LineFollow is detecting something
+                    if cmd_vel.linear.x != 0.0:
+                        rospy.logwarn("STAR FOUND USING ITS CMD_VEL VALUES="+str(cmd_vel-linear.x))
+                    else:
+                        # We then have to get the cmd_vel form the line_follow yellow_left
+                        if self.lost_star >= 1:
+                            self.ctrl_c = True
+                            rospy.logwarn("STAR FOUND AND LOST...FINISHING")
+                        
+                        rospy.logwarn("STAR_"+str(self.search_mode)+", WAS LOST, num="+str(self.lost_star))
+                        cmd_vel = self.line_folowers_dict["yellow_left"].get_current_twist()
+                        self.lost_star +=1
             else:
                 pass
         
@@ -100,7 +123,7 @@ class LineObjective(object):
             rospy.loginfo("Mission=="+str(self.mission_objective))
             self.set_line_folowers_states()
             cmd_vel = self.get_cmd_vel()
-            rospy.loginfo("cmd_vel=="+str(cmd_vel))
+            # rospy.loginfo("cmd_vel=="+str(cmd_vel))
             if cmd_vel.linear.x == 0.0:
                 # Recovery mode
                 rospy.logwarn("LOST, RECOVERY MODE")
