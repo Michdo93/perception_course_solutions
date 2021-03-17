@@ -41,7 +41,7 @@ class StarFollower(object):
 
             rgb_color = np.uint8([[[B,G,R ]]])
             hsv_color = cv2.cvtColor(rgb_color,cv2.COLOR_BGR2HSV)
-            hsv_color_clean = []
+            hsv_color_clean = [0,0,0]
             hsv_color_clean[0] = hsv_color[0][0][0]
             hsv_color_clean[1] = hsv_color[0][0][1]
             hsv_color_clean[2] = hsv_color[0][0][2]
