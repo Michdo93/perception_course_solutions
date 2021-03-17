@@ -1,4 +1,5 @@
 #!/usr/bin/env python
+import sys
 import rospy
 import cv2
 import numpy as np
