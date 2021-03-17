@@ -140,10 +140,10 @@ class LineFollower(object):
                     
                     
 
-                    cv2.imshow("Original", cv_image)
+                    cv2.imshow("Original_"+str(self._star_color), cv_image)
                     #cv2.imshow("HSV", hsv)
                     #cv2.imshow("MASK", mask)
-                    cv2.imshow("RES", res)
+                    cv2.imshow("RES_"+str(self._star_color), res)
                     
                     cv2.waitKey(1)
                     

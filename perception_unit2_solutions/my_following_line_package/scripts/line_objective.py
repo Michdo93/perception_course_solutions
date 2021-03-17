@@ -81,7 +81,7 @@ class LineObjective(object):
                 if "star" in self.search_mode :
                     # We see if The Star_red LineFollow is detecting something
                     if cmd_vel.linear.x != 0.0:
-                        rospy.logwarn("STAR FOUND USING ITS CMD_VEL VALUES="+str(cmd_vel-linear.x))
+                        rospy.logwarn("STAR FOUND USING ITS CMD_VEL VALUES="+str(cmd_vel.linear.x))
                         self.star_found = True
                     else:
                         # We then have to get the cmd_vel form the line_follow yellow_left
