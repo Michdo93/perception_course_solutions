@@ -104,7 +104,7 @@ class LineObjective(object):
             if cmd_vel.linear.x == 0.0:
                 # Recovery mode
                 rospy.logwarn("LOST, RECOVERY MODE")
-                twist_object.angular.z = 0.2
+                cmd_vel.angular.z = 0.2
             else:
                 pass
             self.movekobuki_object.move_robot(cmd_vel)
