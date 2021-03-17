@@ -34,7 +34,7 @@ class StarFollower(object):
 
         self.star_HSV_colour_db = {}
 
-        for key, value in star_colour_db.items():
+        for key, value in self.star_colour_db.items():
             B = value[2]
             G = value[1]
             R = value[0]
