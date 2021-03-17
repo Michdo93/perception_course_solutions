@@ -53,7 +53,7 @@ class LineFollower(object):
         # Bitwise-AND mask and original image
         res = cv2.bitwise_and(crop_img,crop_img, mask= mask)
         
-        contours, _, ___ = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_TC89_L1)
+        contours, _, = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_TC89_L1)
         rospy.loginfo("Number of centroids==>"+str(len(contours)))
         centres = []
         for i in range(len(contours)):
