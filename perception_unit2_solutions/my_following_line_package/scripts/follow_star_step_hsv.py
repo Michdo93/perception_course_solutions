@@ -30,7 +30,11 @@ class StarFollower(object):
             ranges_dict = self.star_HSV_ranges_colour_db[color_name]
             upper = ranges_dict["upper"]
             lower = ranges_dict["lower"]
-            return upper, lower
+
+            upper_color = np.array([upper[0],upper[1],upper[2]])
+            lower_color = np.array([lower[0],lower[1],lower[2]])
+            
+            return upper_color, lower_color
         else:
             return None, None
 
