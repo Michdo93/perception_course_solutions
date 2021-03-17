@@ -26,6 +26,7 @@ class LineObjective(object):
         self.ctrl_c = False
                 
         rospy.on_shutdown(self.shutdownhook)
+
     
     def init_line_followers(self):
 
@@ -100,6 +101,12 @@ class LineObjective(object):
             self.set_line_folowers_states()
             cmd_vel = self.get_cmd_vel()
             rospy.loginfo("cmd_vel=="+str(cmd_vel))
+            if cmd_vel.linear.x == 0.0:
+                # Recovery mode
+                rospy.logwarn("LOST, RECOVERY MODE")
+                twist_object.angular.z = 0.2
+            else:
+                pass
             self.movekobuki_object.move_robot(cmd_vel)
             self.rate.sleep()
 

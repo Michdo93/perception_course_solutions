@@ -36,7 +36,7 @@ class LineFollower(object):
         self._go_right = go_right
 
     def get_range_hsv_color(self, color_name):
-        rospy.loginfo("Getting HSV for Color=="+str(color_name))
+        #rospy.loginfo("Getting HSV for Color=="+str(color_name))
 
         if color_name in self.star_HSV_ranges_colour_db:
             ranges_dict = self.star_HSV_ranges_colour_db[color_name]
@@ -95,7 +95,7 @@ class LineFollower(object):
                 res = cv2.bitwise_and(crop_img,crop_img, mask= mask)
                 
                 contours, _, = cv2.findContours(mask, cv2.RETR_CCOMP, cv2.CHAIN_APPROX_TC89_L1)
-                rospy.loginfo("Number of centroids==>"+str(len(contours)))
+                #rospy.loginfo("Number of centroids==>"+str(len(contours)))
                 centres = []
                 for i in range(len(contours)):
                     moments = cv2.moments(contours[i])
@@ -132,33 +132,39 @@ class LineFollower(object):
                 try:
                     cx = centres[selected_centroid_index][0]
                     cy = centres[selected_centroid_index][1]
-                    rospy.logwarn("Winner =="+str(cx)+","+str(cy)+"")
-                except:
-                    cy, cx = height/2, width/2
-                
-                # Draw the centroid in the resulting image
-                # cv2.circle(img, center, radius, color[, thickness[, lineType[, shift]]]) 
-                cv2.circle(res,(int(cx), int(cy)), 5,(0,0,255),-1)
-                
-                
+                    #rospy.logwarn("Winner =="+str(cx)+","+str(cy)+"")
 
-                cv2.imshow("Original", cv_image)
-                #cv2.imshow("HSV", hsv)
-                #cv2.imshow("MASK", mask)
-                cv2.imshow("RES", res)
+                    # Draw the centroid in the resulting image
+                    # cv2.circle(img, center, radius, color[, thickness[, lineType[, shift]]]) 
+                    cv2.circle(res,(int(cx), int(cy)), 5,(0,0,255),-1)
+                    
+                    
+
+                    cv2.imshow("Original", cv_image)
+                    #cv2.imshow("HSV", hsv)
+                    #cv2.imshow("MASK", mask)
+                    cv2.imshow("RES", res)
+                    
+                    cv2.waitKey(1)
+                    
+                    
+                    error_x = cx - width / 2
+                    twist_object = Twist()
+                    twist_object.linear.x = 0.2
+                    twist_object.angular.z = -error_x / 100
+                    rospy.loginfo("ANGULAR VALUE SENT===>"+str(twist_object.angular.z))
+                    self.current_twist = twist_object
+
+                except:
+                    #cy, cx = height/2, width/2
+                    twist_object = Twist()
+                    rospy.logwarn("NO BLOB Found===>")
+                    self.current_twist = twist_object
                 
-                cv2.waitKey(1)
                 
-                
-                error_x = cx - width / 2
-                twist_object = Twist()
-                twist_object.linear.x = 0.2
-                twist_object.angular.z = -error_x / 100
-                rospy.loginfo("ANGULAR VALUE SENT===>"+str(twist_object.angular.z))
-                self.current_twist = twist_object
             
             else:
-                rospy.logwarn("Color To follow not supported, stopping Robot="+str(self._star_color))
+                rospy.logerr("Color To follow not supported, stopping Robot="+str(self._star_color))
                 twist_object = Twist()
                 self.current_twist = twist_object
             
