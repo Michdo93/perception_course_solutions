@@ -43,6 +43,12 @@ class LineObjective(object):
                                     "green": self.line_green,
                                     "blue": self.line_blue,}
 
+    def clean_line_folowers(self):
+
+        for key, value in self.line_folowers_dict.items():
+            value.clean_up()
+
+
 
     def set_line_folowers_states(self):
 
@@ -82,9 +88,9 @@ class LineObjective(object):
 
     def shutdownhook(self):
             # works better than the rospy.is_shut_down()
-            line_follower_object.clean_up()
+            self.clean_line_folowers()
             rospy.loginfo("shutdown time!")
-            ctrl_c = True
+            self.ctrl_c = True
     
     def loop(self):
 
