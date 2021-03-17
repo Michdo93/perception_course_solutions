@@ -9,7 +9,7 @@ from move_robot import MoveKobuki
 
 class StarFollower(object):
 
-    def __init__(self, star_colour, color_range_delta=10):
+    def __init__(self, star_colour, color_range_delta=20):
     
         self._color_range_delta = color_range_delta
         self._star_colour = star_colour
@@ -20,6 +20,7 @@ class StarFollower(object):
                             "red":[212,13,13],
                             "blue":[23,83,220],
                             "yellow":[227,254,44],
+                            "black":[49,59,65],
                                 }
         self.create_HSV_star_colour_db()
 
@@ -59,10 +60,13 @@ class StarFollower(object):
                         ])
         
         upper = np.array([
-                        min(color_hsv_array[0]- self._color_range_delta,255),
-                        min(color_hsv_array[1]- self._color_range_delta,255),
-                        min(color_hsv_array[2]- self._color_range_delta,255)
+                        min(color_hsv_array[0]+ self._color_range_delta,255),
+                        min(color_hsv_array[1]+ self._color_range_delta,255),
+                        min(color_hsv_array[2]+ self._color_range_delta,255)
                         ])
+        
+        print("upper="+str(upper))
+        print("lower="+str(lower))
         
         return upper, lower
 
@@ -79,8 +83,8 @@ class StarFollower(object):
         height = int(height)
         width = int(width)
         channels = int(channels)
-        descentre = 160
-        rows_to_watch = 20
+        descentre = 0
+        rows_to_watch = 200
 
         aux1 = int(((height)/2)+descentre)
         aux2 = int((height)/2+(descentre+rows_to_watch))
@@ -141,7 +145,7 @@ def main():
     rospy.init_node('star_following_node', anonymous=True)
     
     
-    star_follower_object = StarFollower(star_colour="green")
+    star_follower_object = StarFollower(star_colour="red", color_range_delta=50)
    
     rate = rospy.Rate(5)
     ctrl_c = False
