@@ -112,6 +112,13 @@ class StarFollower(object):
 def main():
     rospy.init_node('star_following_node', anonymous=True)
     
+    arguments = sys.argv
+
+    if len(arguments) > 1:
+        color_name = arguments[1]
+    else:
+        print("Use: python follow_star_step_hsv color_name[red,green,blue or yellow]")
+        color_name = "yellow"
     
     star_follower_object = StarFollower(star_color="red")
    
