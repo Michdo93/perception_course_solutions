@@ -121,7 +121,7 @@ def main():
         print("Use: python follow_star_step_hsv color_name[red,green,blue or yellow]")
         color_name = "yellow"
     
-    star_follower_object = StarFollower(star_color="red")
+    star_follower_object = StarFollower(star_color=color_name)
    
     rate = rospy.Rate(5)
     ctrl_c = False
