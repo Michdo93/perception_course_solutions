@@ -89,9 +89,6 @@ class LineObjective(object):
                         # We then have to get the cmd_vel form the line_follow yellow_left
                         if self.lost_star >= 1:
                             rospy.logwarn("STAR FOUND AND LOST...FINISHING")
-                            cmd_vel = Twist()
-                            self.movekobuki_object.move_robot(cmd_vel)
-                            # Give time to stop
                             time.sleep(3)
                             self.ctrl_c = True
                             
@@ -124,7 +121,9 @@ class LineObjective(object):
 
     def shutdownhook(self):
             # works better than the rospy.is_shut_down()
+            rospy.loginfo("Cleaning and STopping Turtlebot")
             self.clean_line_folowers()
+            self.movekobuki_object.clean_class()
             rospy.loginfo("shutdown time!")
             self.ctrl_c = True
     
