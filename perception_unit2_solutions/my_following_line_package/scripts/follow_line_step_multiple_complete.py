@@ -170,7 +170,6 @@ class LineFollower(object):
         
         
     def clean_up(self):
-        self.movekobuki_object.clean_class()
         cv2.destroyAllWindows()
         
         
