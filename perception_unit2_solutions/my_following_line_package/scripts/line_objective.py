@@ -51,19 +51,15 @@ class LineObjective(object):
 
 
     def set_line_folowers_states(self):
-        print("set_line_folowers_states ="+str(self.line_folowers_dict))
-        for key, value in self.line_folowers_dict.items(): 
-            print (key, value) 
-
         for key, value in self.line_folowers_dict.items():
             print("key="+str(key)+",mission_objective="+str(self.mission_objective))
             if key == self.mission_objective:
-                print("Activating")
+                print("Activating="+str(key))
                 value.set_detection_state(True)
             else:
                 # We deactivate the detection 
                 value.set_detection_state(False)
-            return key
+            
     
     def get_cmd_vel(self):
         cmd_vel = Twist()
