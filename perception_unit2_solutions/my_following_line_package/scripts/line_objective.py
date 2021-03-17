@@ -29,19 +29,19 @@ class LineObjective(object):
     
     def init_line_followers(self):
 
-        self.line_folowers_dict = {}
+        line_yellow_right = LineFollower(star_color="yellow", go_right=True)
+        line_yellow_left = LineFollower(star_color="yellow", go_right=False)
+        line_red = LineFollower(star_color="red")
+        line_green = LineFollower(star_color="green")
+        line_blue = LineFollower(star_color="blue")
 
-        self.line_yellow_right = LineFollower(star_color="yellow", go_right=True)
-        self.line_yellow_left = LineFollower(star_color="yellow", go_right=False)
-        self.line_red = LineFollower(star_color="red")
-        self.line_green = LineFollower(star_color="green")
-        self.line_blue = LineFollower(star_color="blue")
-
-        self.line_folowers_dict = {"yellow_left": self.line_yellow_left,
-                                    "yellow_right": self.line_yellow_right,
-                                    "red": self.line_red,
-                                    "green": self.line_green,
-                                    "blue": self.line_blue,}
+        self.line_folowers_dict = {"yellow_left": line_yellow_left,
+                                    "yellow_right": line_yellow_right,
+                                    "red": line_red,
+                                    "green": line_green,
+                                    "blue": line_blue}
+        
+        print("Init Done="+str(self.line_folowers_dict))
 
     def clean_line_folowers(self):
 
