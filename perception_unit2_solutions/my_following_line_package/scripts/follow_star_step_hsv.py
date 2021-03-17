@@ -61,7 +61,7 @@ class StarFollower(object):
         # Convert from RGB to HSV
         hsv = cv2.cvtColor(crop_img, cv2.COLOR_BGR2HSV)
         
-        upper_hsv_color , lower_hsv_color = self.get_range_hsv_color()
+        upper_hsv_color , lower_hsv_color = self.get_range_hsv_color(self._star_color)
         if upper_hsv_color is not None and lower_hsv_color is not None:
             # Threshold the HSV image to get only yellow colors
             mask = cv2.inRange(hsv, lower_hsv_color, upper_hsv_color)
