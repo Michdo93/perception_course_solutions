@@ -34,7 +34,11 @@ class LineFollower(object):
         channels = int(channels)
         descentre = 160
         rows_to_watch = 20
-        crop_img = cv_image[(height)/2+descentre:(height)/2+(descentre+rows_to_watch)][1:width]
+
+        aux1 = int(((height)/2)+descentre)
+        aux2 = int((height)/2+(descentre+rows_to_watch))
+
+        crop_img = cv_image[aux1:aux2][1:width]
         
         # Convert from RGB to HSV
         hsv = cv2.cvtColor(crop_img, cv2.COLOR_BGR2HSV)
