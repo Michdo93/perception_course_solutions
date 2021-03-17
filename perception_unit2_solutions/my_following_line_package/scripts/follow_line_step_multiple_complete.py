@@ -89,7 +89,7 @@ class LineFollower(object):
             if upper_hsv_color is not None and lower_hsv_color is not None:
             
                 # Threshold the HSV image to get only yellow colors
-                mask = cv2.inRange(hsv, lower_yellow, upper_yellow)
+                mask = cv2.inRange(hsv, lower_hsv_color, upper_hsv_color)
                 
                 # Bitwise-AND mask and original image
                 res = cv2.bitwise_and(crop_img,crop_img, mask= mask)
