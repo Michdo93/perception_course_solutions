@@ -28,6 +28,10 @@ class LineFollower(object):
         # Select the limits so that it gets the line not too close and not too far, and the minimum portion possible
         # To make process faster.
         height, width, channels = cv_image.shape
+        # Noetic integer conversion
+        height = int(height)
+        width = int(width)
+        channels = int(channels)
         descentre = 160
         rows_to_watch = 20
         crop_img = cv_image[(height)/2+descentre:(height)/2+(descentre+rows_to_watch)][1:width]
