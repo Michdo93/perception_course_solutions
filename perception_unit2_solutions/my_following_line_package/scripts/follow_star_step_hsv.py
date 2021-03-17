@@ -9,66 +9,33 @@ from move_robot import MoveKobuki
 
 class StarFollower(object):
 
-    def __init__(self, star_colour, color_range_delta=20):
+    def __init__(self, star_color):
     
-        self._color_range_delta = color_range_delta
-        self._star_colour = star_colour
+        self._star_color = star_color
 
-        # name : [R,G,B] 
-        self.star_colour_db = {
-                            "green":[33,231,24],
-                            "red":[212,13,13],
-                            "blue":[23,83,220],
-                            "yellow":[227,254,44],
-                            "black":[49,59,65],
+        # name : {"upper":[H,S,V], "lower":[H,S,V]}
+        self.star_HSV_ranges_colour_db = {
+                            "green":{"upper":[64,255,255],"lower":[45,142,0]},
+                            "red":{"upper":[0,255,255],"lower":[0,185,0]},
+                            "blue":{"upper":[111,255,255],"lower":[104,134,0]},
+                            "yellow":{"upper":[34,255,255],"lower":[23,98,0]},
                                 }
-        self.create_HSV_star_colour_db()
 
         self.bridge_object = CvBridge()
         self.image_sub = rospy.Subscriber("/camera/rgb/image_raw",Image,self.camera_callback)
         self.movekobuki_object = MoveKobuki()
 
+    def get_range_hsv_color(self, color_name):
+        if color_name in self.star_HSV_ranges_colour_db:
+            ranges_dict = self.star_HSV_ranges_colour_db[color_name]
+            upper = ranges_dict["upper"]
+            lower = ranges_dict["lower"]
+            return upper, lower
+        else:
+            return None, None
+
     def update_star_color(self, new_color):
-        self._star_colour = new_color
-
-    def create_HSV_star_colour_db(self):
-
-        self.star_HSV_colour_db = {}
-
-        for key, value in self.star_colour_db.items():
-            B = value[2]
-            G = value[1]
-            R = value[0]
-
-            rgb_color = np.uint8([[[B,G,R ]]])
-            hsv_color = cv2.cvtColor(rgb_color,cv2.COLOR_BGR2HSV)
-            hsv_color_clean = [0,0,0]
-            hsv_color_clean[0] = hsv_color[0][0][0]
-            hsv_color_clean[1] = hsv_color[0][0][1]
-            hsv_color_clean[2] = hsv_color[0][0][2]
-            print( hsv_color_clean )
-            self.star_HSV_colour_db[key] = hsv_color_clean
- 
-        print(self.star_HSV_colour_db)
-
-    def generate_upper_lower(self, color_hsv_array):        
-
-        lower = np.array([
-                        max(color_hsv_array[0]- self._color_range_delta,0),
-                        max(color_hsv_array[1]- self._color_range_delta,0),
-                        max(color_hsv_array[2]- self._color_range_delta,0)
-                        ])
-        
-        upper = np.array([
-                        min(color_hsv_array[0]+ self._color_range_delta,255),
-                        min(color_hsv_array[1]+ self._color_range_delta,255),
-                        min(color_hsv_array[2]+ self._color_range_delta,255)
-                        ])
-        
-        print("upper="+str(upper))
-        print("lower="+str(lower))
-        
-        return upper, lower
+        self._star_color = new_color
 
     def camera_callback(self,data):
         
@@ -94,11 +61,8 @@ class StarFollower(object):
         # Convert from RGB to HSV
         hsv = cv2.cvtColor(crop_img, cv2.COLOR_BGR2HSV)
         
-        # Define the Yellow Colour in HSV Range
-        if self._star_colour in self.star_HSV_colour_db:
-            color_hsv_array = self.star_HSV_colour_db[self._star_colour]
-            upper_hsv_color , lower_hsv_color = self.generate_upper_lower(color_hsv_array)
-
+        upper_hsv_color , lower_hsv_color = self.get_range_hsv_color()
+        if upper_hsv_color not None and lower_hsv_color not None:
             # Threshold the HSV image to get only yellow colors
             mask = cv2.inRange(hsv, lower_hsv_color, upper_hsv_color)
             
@@ -133,7 +97,7 @@ class StarFollower(object):
             # Make it start turning
             self.movekobuki_object.move_robot(twist_object)
         else:
-            print("Colour not in database=="+str(self._star_colour))
+            print("Colour not in database=="+str(self._star_color))
         
     def clean_up(self):
         self.movekobuki_object.clean_class()
@@ -145,7 +109,7 @@ def main():
     rospy.init_node('star_following_node', anonymous=True)
     
     
-    star_follower_object = StarFollower(star_colour="red", color_range_delta=20)
+    star_follower_object = StarFollower(star_color="red")
    
     rate = rospy.Rate(5)
     ctrl_c = False
