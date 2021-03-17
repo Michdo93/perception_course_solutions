@@ -55,7 +55,7 @@ class LineFollower(object):
         >>> print( hsv_yellow )
         [[[ 34 255 255]]
         """
-
+        [[[120 239 212]]]
         lower_yellow = np.array([120,239,212])
         upper_yellow = np.array([120,239,212])
 
