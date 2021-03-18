@@ -4,13 +4,16 @@ import os
 import rospy
 from sensor_msgs.msg import Image
 import rospkg
+
 try:
     sys.path.remove('/opt/ros/kinetic/lib/python2.7/dist-packages')
 except Exception as e:
     print(e)
     print("No path needed to be deleted")
 
+print("Importing cv2")
 import cv2
+print("Importing cv2..Done")
 import face_recognition
 from cv_bridge import CvBridge, CvBridgeError
 
@@ -21,35 +24,48 @@ class FaceRecogniser(object):
     def __init__(self):
         rospy.loginfo("Start FaceRecogniser Init process...")
         # get an instance of RosPack with the default search paths
+        self.rate = rospy.Rate(5)
         rospack = rospkg.RosPack()
         # get the file path for my_face_recogniser
         self.path_to_package = rospack.get_path('my_face_recogniser')
 
         self.bridge_object = CvBridge()
         rospy.loginfo("Start camera suscriber...")
-        self.image_sub = rospy.Subscriber("/head_camera/rgb/image_raw",Image,self.camera_callback)
+        self.cam_topic = "/head_camera/rgb/image_raw"
+        self._check_cam_ready()
+        self.image_sub = rospy.Subscriber(self.cam_topic,Image,self.camera_callback)
         rospy.loginfo("Finished FaceRecogniser Init process...Ready")
 
+
+    def _check_cam_ready(self):
+        self.cam_image = None
+        while self.cam_image is None and not rospy.is_shutdown():
+            try:
+                self.cam_image = rospy.wait_for_message(self.cam_topic, Image, timeout=1.0)
+                rospy.loginfo("Current "+self.cam_topic+" READY=>" + str(self.cam_image))
+
+            except:
+                rospy.logerr("Current "+self.cam_topic+" not ready yet, retrying.")
+
     def camera_callback(self,data):
-        print(">>>>START CALLBACK>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        start_time = rospy.get_time()
-        self.recognise(data)
-        print(">>>>END CALLBACK>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>")
-        end_time = rospy.get_time()
-        delta = end_time - start_time
-        print("DELTA CALLBACK=="+str(delta))
+        self.cam_image = data
+
+
+    def loop(self):
+
+        while not rospy.is_shutdown():
+            self.recognise(self.cam_image)
+            self.rate.sleep()
 
     def recognise(self,data):
 
-        start_time = rospy.get_time()
         # Get a reference to webcam #0 (the default one)
         try:
             # We select bgr8 because its the OpneCV encoding by default
             video_capture = self.bridge_object.imgmsg_to_cv2(data, desired_encoding="bgr8")
         except CvBridgeError as e:
             print(e)
-        image_capture_time = rospy.get_time()
-        rospy.logdebug("Image Capture Time ="+str(image_capture_time-start_time))
+
 
         # Load a sample picture of each person you want to recognise.
         bobeye_image_file = os.path.join(self.path_to_package,"person_img/bobeye.png")
@@ -79,53 +95,40 @@ class FaceRecogniser(object):
         face_locations = []
         face_encodings = []
         face_names = []
-        process_this_frame = True
 
-        load_samples_time = rospy.get_time()
-        rospy.logdebug("Load Sample Time ="+str(load_samples_time- image_capture_time))
         # Grab a single frame of video
         #ret, frame = video_capture.read()
 
         # Resize frame of video to 1/4 size for faster face recognition processing
         small_frame = cv2.resize(video_capture, (0, 0), fx=0.5, fy=0.5)
+        
+        # Find all the faces and face encodings in the current frame of video
+        face_locations = face_recognition.face_locations(small_frame)
+        face_encodings = face_recognition.face_encodings(small_frame, face_locations)
 
-        resize_time = rospy.get_time()
-        rospy.logdebug("Resize Time ="+str(resize_time- load_samples_time))
+        if not face_encodings:
+            rospy.logwarn("No Faces found, please get closer...")
 
+        face_names = []
+        for face_encoding in face_encodings:
+            # See if the face is a match for the known face(s)
+            match = face_recognition.compare_faces(known_faces, face_encoding)
+            name = "Unknown"
 
-        # Only process every other frame of video to save time
-        if process_this_frame:
-            # Find all the faces and face encodings in the current frame of video
-            face_locations = face_recognition.face_locations(small_frame)
-            face_encodings = face_recognition.face_encodings(small_frame, face_locations)
+            if match[0] and not match[1] and not match[2]:
+                name = "Bob"
+            elif not match[0] and match[1] and not match[2]:
+                name = "Naoko"
+            elif not match[0] and not match[1] and match[2]:
+                name = "Standing_person"
+            elif not match[0] and not match[1] and not match[2]:
+                name = ""
+            else:
+                name = "SOMETHING_IS_WRONG"
+            rospy.loginfo(name)
 
-            if not face_encodings:
-                rospy.logwarn("No Faces found, please get closer...")
+            face_names.append(name)
 
-            face_names = []
-            for face_encoding in face_encodings:
-                # See if the face is a match for the known face(s)
-                match = face_recognition.compare_faces(known_faces, face_encoding)
-                name = "Unknown"
-
-                if match[0] and not match[1] and not match[2]:
-                    name = "Bob"
-                elif not match[0] and match[1] and not match[2]:
-                    name = "Naoko"
-                elif not match[0] and not match[1] and match[2]:
-                    name = "Standing_person"
-                elif not match[0] and not match[1] and not match[2]:
-                    name = ""
-                else:
-                    name = "SOMETHING_IS_WRONG"
-                rospy.loginfo(name)
-
-                face_names.append(name)
-
-        process_this_frame = not process_this_frame
-
-        processfaces_time = rospy.get_time()
-        rospy.logdebug("processfaces_time ="+str(processfaces_time-resize_time))
 
 
         # Display the results
@@ -144,8 +147,6 @@ class FaceRecogniser(object):
             font = cv2.FONT_HERSHEY_DUPLEX
             cv2.putText(video_capture, name, (left + 6, bottom - 6), font, 1.0, (255, 255, 255), 1)
 
-        rescale_time = rospy.get_time()
-        rospy.logdebug("rescale_time ="+str(rescale_time-processfaces_time))
         # Display the resulting image
         cv2.imshow("Image window", video_capture)
         cv2.waitKey(1)
@@ -156,11 +157,11 @@ class FaceRecogniser(object):
 
 
 def main():
-    rospy.init_node('face_recognising_python_node', anonymous=True)
+    rospy.init_node('face_recognising_python_node', anonymous=True, log_level=rospy.INFO)
 
-    line_follower_object = FaceRecogniser()
+    face_recogniser_object = FaceRecogniser()
 
-    rospy.spin()
+    face_recogniser_object.loop()
     cv2.destroyAllWindows()
 
 

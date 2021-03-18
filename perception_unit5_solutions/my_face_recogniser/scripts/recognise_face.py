@@ -22,18 +22,36 @@ class FaceRecogniser(object):
     def __init__(self):
         rospy.loginfo("Start FaceRecogniser Init process...")
         # get an instance of RosPack with the default search paths
+        self.rate = rospy.Rate(5)
         rospack = rospkg.RosPack()
         # get the file path for my_face_recogniser
         self.path_to_package = rospack.get_path('my_face_recogniser')
 
         self.bridge_object = CvBridge()
         rospy.loginfo("Start camera suscriber...")
-        self.image_sub = rospy.Subscriber("/head_camera/rgb/image_raw",Image,self.camera_callback)
+        self.cam_topic = "/head_camera/rgb/image_raw"
+        self._check_cam_ready()
+        self.image_sub = rospy.Subscriber(self.cam_topic,Image,self.camera_callback)
         rospy.loginfo("Finished FaceRecogniser Init process...Ready")
 
-    def camera_callback(self,data):
+    def _check_cam_ready(self):
+      self.cam_image = None
+      while self.cam_image is None and not rospy.is_shutdown():
+         try:
+               self.cam_image = rospy.wait_for_message(self.cam_topic, Image, timeout=1.0)
+               rospy.logdebug("Current "+self.cam_topic+" READY=>" + str(self.cam_image))
 
-        self.recognise(data)
+         except:
+               rospy.logerr("Current "+self.cam_topic+" not ready yet, retrying.")
+
+    def camera_callback(self,data):
+        self.cam_image = data
+
+    def loop(self):
+
+        while not rospy.is_shutdown():
+            self.recognise(self.cam_image)
+            self.rate.sleep()
 
     def recognise(self,data):
 
@@ -56,7 +74,6 @@ class FaceRecogniser(object):
         face_locations = []
         face_encodings = []
         face_names = []
-        process_this_frame = True
 
         # Resize frame of video to 1/2 size for faster face recognition processing
         # If this is done be aware that you will have to make the recognition nearer.
@@ -65,30 +82,28 @@ class FaceRecogniser(object):
 
         #cv2.imshow("SMALL Image window", small_frame)
 
-        # Only process every other frame of video to save time
-        if process_this_frame:
-            # Find all the faces and face encodings in the current frame of video
-            face_locations = face_recognition.face_locations(small_frame)
-            face_encodings = face_recognition.face_encodings(small_frame, face_locations)
 
-            if not face_encodings:
-                rospy.logwarn("No Faces found, please get closer...")
+        # Find all the faces and face encodings in the current frame of video
+        face_locations = face_recognition.face_locations(small_frame)
+        face_encodings = face_recognition.face_encodings(small_frame, face_locations)
 
-            face_names = []
-            for face_encoding in face_encodings:
-                # See if the face is a match for the known face(s)
-                match = face_recognition.compare_faces([standing_person_face_encoding], face_encoding)
-                name = "Unknown"
+        if not face_encodings:
+            rospy.logwarn("No Faces found, please get closer...")
 
-                if match[0]:
-                    rospy.loginfo("MATCH")
-                    name = "StandingPerson"
-                else:
-                    rospy.logwarn("NO Match")
+        face_names = []
+        for face_encoding in face_encodings:
+            # See if the face is a match for the known face(s)
+            match = face_recognition.compare_faces([standing_person_face_encoding], face_encoding)
+            name = "Unknown"
 
-                face_names.append(name)
+            if match[0]:
+                rospy.loginfo("MATCH")
+                name = "StandingPerson"
+            else:
+                rospy.logwarn("NO Match")
 
-        process_this_frame = not process_this_frame
+            face_names.append(name)
+
 
         for (top, right, bottom, left), name in zip(face_locations, face_names):
 
@@ -114,11 +129,11 @@ class FaceRecogniser(object):
 
 
 def main():
-    rospy.init_node('face_recognising_python_node', anonymous=True)
+    rospy.init_node('face_recognising_python_node', anonymous=True, log_level=rospy.INFO)
 
-    line_follower_object = FaceRecogniser()
+    face_recogniser_object = FaceRecogniser()
 
-    rospy.spin()
+    face_recogniser_object.loop()
     cv2.destroyAllWindows()
 
 
