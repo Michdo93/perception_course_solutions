@@ -5,12 +5,6 @@ import rospy
 from sensor_msgs.msg import Image
 import rospkg
 
-try:
-    sys.path.remove('/opt/ros/kinetic/lib/python2.7/dist-packages')
-except Exception as e:
-    print(e)
-    print("No path needed to be deleted")
-
 print("Importing cv2")
 import cv2
 print("Importing cv2..Done")
