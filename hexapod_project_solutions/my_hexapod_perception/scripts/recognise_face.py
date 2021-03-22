@@ -54,66 +54,58 @@ class FaceRecogniser(object):
             # We select bgr8 because its the OpneCV encoding by default
             video_capture = self.bridge_object.imgmsg_to_cv2(data, desired_encoding="bgr8")
             # Load a sample picture and learn how to recognize it.
-        image_path = os.path.join(self.path_to_package,"person_img/olive.png")
+                
+            image_path = os.path.join(self.path_to_package,"person_img/olive_hex.png")
 
-        olive_image = face_recognition.load_image_file(image_path)
-        olive_face_encoding = face_recognition.face_encodings(olive_image)[0]
-
-
-        # Initialize some variables
-        face_locations = []
-        face_encodings = []
-        face_names = []
-
-        # Resize frame of video to 1/2 size for faster face recognition processing
-        # If this is done be aware that you will have to make the recognition nearer.
-        # In this case it will work around maximum 1 meter, more it wont work properly
-        small_frame = cv2.resize(video_capture, (0, 0), fx=0.5, fy=0.5)
-
-        #cv2.imshow("SMALL Image window", small_frame)
+            olive_image = face_recognition.load_image_file(image_path)
+            olive_face_encoding = face_recognition.face_encodings(olive_image)[0]
 
 
-        # Find all the faces and face encodings in the current frame of video
-        face_locations = face_recognition.face_locations(small_frame)
-        face_encodings = face_recognition.face_encodings(small_frame, face_locations)
+            # Initialize some variables
+            face_locations = []
+            face_encodings = []
+            face_names = []
 
-        if not face_encodings:
-            rospy.logwarn("No Faces found, please get closer...")
+            face_locations = face_recognition.face_locations(video_capture)
+            face_encodings = face_recognition.face_encodings(video_capture, face_locations)
 
-        face_names = []
-        for face_encoding in face_encodings:
-            # See if the face is a match for the known face(s)
-            match = face_recognition.compare_faces([olive_face_encoding], face_encoding)
-            name = "Unknown"
+            if not face_encodings:
+                rospy.logwarn("No Faces found, please get closer...")
 
-            if match[0]:
-                rospy.loginfo("MATCH")
-                name = "StandingPerson"
-            else:
-                rospy.logwarn("NO Match")
+            face_names = []
+            for face_encoding in face_encodings:
+                # See if the face is a match for the known face(s)
+                match = face_recognition.compare_faces([olive_face_encoding], face_encoding)
+                name = "Unknown"
 
-            face_names.append(name)
+                if match[0]:
+                    rospy.loginfo("MATCH")
+                    name = "OliveGirl"
+                else:
+                    rospy.logwarn("NO Match")
+
+                face_names.append(name)
 
 
-        for (top, right, bottom, left), name in zip(face_locations, face_names):
+            for (top, right, bottom, left), name in zip(face_locations, face_names):
 
-            # Scale back up face locations since the frame we detected in was scaled to 1/4 size
-            top *= 2
-            right *= 2
-            bottom *= 2
-            left *= 2
+                # Scale back up face locations since the frame we detected in was scaled to .
+                top *= 1
+                right *= 1
+                bottom *= 1
+                left *= 1
 
-            # Draw a box around the face
-            cv2.rectangle(video_capture, (left, top), (right, bottom), (0, 0, 255), 2)
+                # Draw a box around the face
+                cv2.rectangle(video_capture, (left, top), (right, bottom), (0, 0, 255), 2)
 
-            # Draw a label with a name below the face
-            cv2.rectangle(video_capture, (left, bottom - 35), (right, bottom), (0, 0, 255))
-            font = cv2.FONT_HERSHEY_DUPLEX
-            cv2.putText(video_capture, name, (left + 6, bottom - 6), font, 1.0, (255, 255, 255), 1)
+                # Draw a label with a name below the face
+                cv2.rectangle(video_capture, (left, bottom - 35), (right, bottom), (0, 0, 255))
+                font = cv2.FONT_HERSHEY_DUPLEX
+                cv2.putText(video_capture, name, (left + 6, bottom - 6), font, 1.0, (255, 255, 255), 1)
 
-        # Display the resulting image
-        cv2.imshow("Image window", video_capture)
-        cv2.waitKey(1)
+            # Display the resulting image
+            cv2.imshow("Image window", video_capture)
+            cv2.waitKey(1)
         except CvBridgeError as e:
             print(e)
 
