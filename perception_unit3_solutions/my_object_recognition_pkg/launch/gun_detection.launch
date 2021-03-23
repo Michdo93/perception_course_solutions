@@ -12,7 +12,7 @@
         <param name="subscribeDepth" value="false"/>        
         <param name="maxContourPoints" value="-1"/>        
         
-        <rosparam param="selectedOnStartSimple">[5,6]</rosparam>
+        <rosparam param="selectedOnStartSimple">[1,2,3,4,5,6]</rosparam>
         <rosparam param="selectedOnStartComplex">[-1]</rosparam>
         
     </node>        
