@@ -6,11 +6,23 @@ from std_msgs.msg import String
 from move_robot import MoveKobuki
 from geometry_msgs.msg import Twist
 from follow_line_step_multiple_complete import LineFollower
+import random
 
 class LineObjective(object):
 
     def __init__(self):
         # There are two modes, line and star
+        self._recovery_status = 0
+        self._recovery_num = 0
+        self.REC_MAX_NUM = 20
+        self.t_straight = Twist()
+        self.t_straight.linear.x = 0.4
+        self.t_turn_left = Twist()
+        self.t_turn_left.angular.z = -0.2
+
+        self.recovery_twists = [self.t_turn_left, self.t_straight]
+
+
         self.search_mode = "line"
         self.lost_star = 0
         self.star_found = False
@@ -127,6 +139,24 @@ class LineObjective(object):
             rospy.loginfo("shutdown time!")
             self.ctrl_c = True
     
+    def gen_recovery_search(self):
+
+        self.recovery_twists[self._recovery_status]
+
+        # Strait more time than turning
+        if self._recovery_num > (self.REC_MAX_NUM+self._recovery_status*self.REC_MAX_NUM):
+            self._recovery_num = 0
+            if self._recovery_status == 0:
+                self._recovery_status = 1
+            else:
+                self._recovery_status = 0   
+        
+        self._recovery_num += 1
+        rospy.loginfo("_recovery_num=="+str(self._recovery_num))
+
+        return self.recovery_twists[self._recovery_status]
+
+
     def loop(self):
 
         while not self.ctrl_c:
@@ -136,9 +166,8 @@ class LineObjective(object):
             # rospy.loginfo("cmd_vel=="+str(cmd_vel))
             if cmd_vel.linear.x == 0.0:
                 # Recovery mode
-                rospy.logwarn("LOST, RECOVERY MODE")
-                cmd_vel.linear.x = 0.2
-                cmd_vel.angular.z = 0.1
+                rospy.logwarn("LOST, RECOVERY MODE="+str(self._recovery_status))
+                cmd_vel = self.gen_recovery_search()
             else:
                 pass
             self.movekobuki_object.move_robot(cmd_vel)
