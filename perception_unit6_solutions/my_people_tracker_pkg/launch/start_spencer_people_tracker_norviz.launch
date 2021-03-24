@@ -3,7 +3,7 @@
     <arg name="visualization" default="false"/>
 
     <!-- Detectors -->
-    <include file="$(find my_people_tracker_pkg)/launch/detectors/start_spencer_people_tracker.launch">
+    <include file="$(find my_people_tracker_pkg)/launch/start_spencer_people_tracker.launch">
         <arg name="visualization" value="$(arg visualization)" />
     </include>
 
