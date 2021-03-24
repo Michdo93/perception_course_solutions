@@ -26,7 +26,7 @@
     </node>
 
     <!-- The  face_detector needs for someone to subscribe to publish data and detect people's faces -->
-    <node pkg="my_face_detector" type="face_detector_client.py" name="face_detection_client_start_node" output="screen">
+    <node pkg="my_hexapod_perception" type="face_detector_client.py" name="face_detection_client_start_node" output="screen">
     </node>
     
 </launch>
